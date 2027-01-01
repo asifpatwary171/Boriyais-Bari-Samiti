@@ -13,11 +13,10 @@
       --text: #0f172a;
       --muted: #64748b;
       --danger: #dc2626;
-      --warn: #d97706;
       --border: #dbe5e2;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Noto Sans Bengali", sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 94px; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 92px; }
     header {
       background: linear-gradient(135deg, #0b5d56, #0f766e 55%, #115e59);
       color: #fff; padding: 16px; position: sticky; top: 0; z-index: 30;
@@ -26,7 +25,7 @@
     }
     header h1 { margin: 0; font-size: 18px; }
     .sync-badge { font-size: 12px; opacity: 0.95; display: flex; align-items: center; gap: 6px; margin-top: 2px; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; display: inline-block; box-shadow: 0 0 8px #4ade80; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; display: inline-block; }
     .btn {
       border: none; border-radius: 10px; padding: 9px 13px; font-weight: 600; cursor: pointer; font-size: 13px;
     }
@@ -43,7 +42,6 @@
     .stat.blue { background: linear-gradient(135deg, #0369a1, #0ea5e9); }
     .stat.red { background: linear-gradient(135deg, #b91c1c, #ef4444); }
     .stat.orange { background: linear-gradient(135deg, #c2410c, #f97316); }
-    .stat.purple { background: linear-gradient(135deg, #6d28d9, #8b5cf6); }
     .stat small { opacity: 0.92; display: block; margin-bottom: 5px; }
     .stat strong { font-size: 24px; display: block; }
     .card {
@@ -63,11 +61,6 @@
     }
     .box-item small { color: var(--muted); display: block; font-size: 12px; }
     .box-item strong { font-size: 19px; display: block; margin-top: 4px; color: #0f172a; }
-    .actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .action-box {
-      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px; text-align: center; cursor: pointer; font-weight: 600; font-size: 13px;
-    }
     .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin-bottom: 10px; }
     label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
     input, select {
@@ -75,7 +68,8 @@
       font-size: 14px; background: #fff; color: var(--text);
     }
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 860px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 520px; }
+    table.admin-table { min-width: 860px; }
     th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
     th { color: #334155; font-weight: 700; background: #f8fafc; }
     .sub-line { font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
@@ -91,8 +85,9 @@
     .hidden { display: none; }
     nav.bottom {
       position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(4, 1fr); z-index: 30;
+      display: grid; grid-template-columns: repeat(2, 1fr); z-index: 30;
     }
+    nav.bottom.admin-mode { grid-template-columns: repeat(4, 1fr); }
     nav.bottom button {
       background: none; border: none; padding: 11px 4px; font-size: 12px; color: var(--muted); cursor: pointer;
     }
@@ -121,91 +116,90 @@
       <h1>বরিয়াইশ পাটওয়ারী বাড়ি সমিতি</h1>
       <div class="sync-badge"><span class="dot"></span><span id="syncText">লাইভ সিঙ্ক চালু হচ্ছে...</span></div>
     </div>
-    <button class="btn btn-light" id="authBtn" onclick="toggleAuthModal()">অ্যাডমিন লগইন</button>
+    <button class="btn btn-light" id="authBtn" onclick="toggleAuthModal()">এডিটর লগইন</button>
   </header>
 
   <div class="container">
     <div class="card hidden" id="authCard">
-      <h2>অ্যাডমিন পিন যাচাই</h2>
+      <h2>এডিটর / অ্যাডমিন পিন যাচাই</h2>
       <div class="row">
-        <input type="password" id="pinInput" placeholder="অ্যাডমিন পিন লিখুন (ডিফল্ট: 1234)" />
+        <input type="password" id="pinInput" placeholder="পিন লিখুন (ডিফল্ট: 1234)" />
         <button class="btn btn-primary" onclick="loginAdmin()">লগইন</button>
       </div>
     </div>
 
-    <!-- HOME TAB (লগইন ছাড়াই সবার জন্য দৃশ্যমান) -->
+    <!-- HOME TAB -->
     <section id="tab-home">
       <div class="card">
         <div class="row" style="align-items:end; margin-bottom:10px;">
           <div>
-            <h2 style="margin:0;">পাবলিক সারসংক্ষেপ (লগইন ছাড়া দৃশ্যমান)</h2>
-            <div class="muted">সদস্য, মাসিক আদায়/বকেয়া ও বার্ষিক হিসাব</div>
+            <h2 style="margin:0;">সদস্যদের সারসংক্ষেপ</h2>
+            <div class="muted">শুধু জমা, বকেয়া, সদস্য সংখ্যা ও পরিশোধের হিসাব</div>
           </div>
           <div>
             <label>মাস নির্বাচন</label>
             <input type="month" id="publicMonth" onchange="render()" />
-          </div>
-          <div>
-            <label>বছর নির্বাচন</label>
-            <select id="publicYear" onchange="render()"></select>
           </div>
         </div>
 
         <div class="summary-boxes">
           <div class="box-item"><small>মোট সদস্য</small><strong id="pubMemberCount">০ জন</strong></div>
           <div class="box-item"><small>টাকা দিয়েছেন</small><strong id="pubPaidCount" style="color:#15803d;">০ জন</strong></div>
-          <div class="box-item"><small>টাকা দেননি</small><strong id="pubUnpaidCount" style="color:#b91c1c;">০ জন</strong></div>
-          <div class="box-item"><small>মাসে উঠেছে</small><strong id="pubMonthCollected" style="color:#0f766e;">৳০</strong></div>
-          <div class="box-item"><small>মাসে বকেয়া</small><strong id="pubMonthDue" style="color:#c2410c;">৳০</strong></div>
+          <div class="box-item"><small>বাকি আছেন</small><strong id="pubUnpaidCount" style="color:#b91c1c;">০ জন</strong></div>
+          <div class="box-item"><small>মাসে জমা টাকা</small><strong id="pubMonthCollected" style="color:#0f766e;">৳০</strong></div>
+          <div class="box-item"><small>মাসে বকেয়া টাকা</small><strong id="pubMonthDue" style="color:#c2410c;">৳০</strong></div>
         </div>
       </div>
 
-      <div class="grid" style="margin-top:14px;">
-        <div class="stat blue">
-          <small>বছরে মোট জমা (<span class="yrLabel"></span>)</small>
-          <strong id="yearDeposit">৳০</strong>
-          <small>নির্বাচিত বছরের আদায়</small>
+      <!-- শুধু এডিটর/অ্যাডমিন লগইনের পর দৃশ্যমান -->
+      <div id="adminFinancePanel" class="hidden">
+        <div class="card">
+          <div class="row" style="align-items:end; margin-bottom:10px;">
+            <div><h2 style="margin:0;">এডিটর হিসাব ও বার্ষিক রিপোর্ট</h2></div>
+            <div>
+              <label>বছর নির্বাচন</label>
+              <select id="publicYear" onchange="render()"></select>
+            </div>
+          </div>
+          <div class="grid">
+            <div class="stat blue">
+              <small>বছরে মোট জমা (<span class="yrLabel"></span>)</small>
+              <strong id="yearDeposit">৳০</strong>
+              <small>নির্বাচিত বছরের আদায়</small>
+            </div>
+            <div class="stat red">
+              <small>বছরে মোট খরচ (<span class="yrLabel"></span>)</small>
+              <strong id="yearExpense">৳০</strong>
+              <small>নির্বাচিত বছরের ব্যয়</small>
+            </div>
+            <div class="stat green">
+              <small>সর্বমোট জমা তহবিল</small>
+              <strong id="totalDeposit">৳০</strong>
+              <small id="depositCount">মোট এন্ট্রি: ০ টি</small>
+            </div>
+            <div class="stat orange">
+              <small>বর্তমান নিট ব্যালেন্স</small>
+              <strong id="netBalance">৳০</strong>
+              <small id="expenseCount">মোট খরচ: ০ টি</small>
+            </div>
+          </div>
         </div>
-        <div class="stat red">
-          <small>বছরে মোট খরচ (<span class="yrLabel"></span>)</small>
-          <strong id="yearExpense">৳০</strong>
-          <small>নির্বাচিত বছরের ব্যয়</small>
-        </div>
-        <div class="stat green">
-          <small>সর্বমোট জমা তহবিল</small>
-          <strong id="totalDeposit">৳০</strong>
-          <small id="depositCount">মোট এন্ট্রি: ০ টি</small>
-        </div>
-        <div class="stat orange">
-          <small>বর্তমান নিট ব্যালেন্স</small>
-          <strong id="netBalance">৳০</strong>
-          <small id="expenseCount">মোট খরচ: ০ টি</small>
-        </div>
-      </div>
 
-      <div class="card" id="adminQuickCard">
-        <h2>অ্যাডমিন দ্রুত কাজ</h2>
-        <div class="actions">
-          <div class="action-box" onclick="switchTab('members')">+ নতুন সদস্য</div>
-          <div class="action-box" onclick="switchTab('ledger')">জমা এন্ট্রি</div>
-          <div class="action-box" onclick="switchTab('ledger')">খরচ / প্রদান</div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>সাম্প্রতিক লেনদেন</h2>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>তারিখ</th><th>বিবরণ</th><th>ধরন</th><th>টাকা</th></tr></thead>
-            <tbody id="recentRows"></tbody>
-          </table>
+        <div class="card">
+          <h2>খাতভিত্তিক খরচ ও সাম্প্রতিক লেনদেন (শুধু এডিটর)</h2>
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>তারিখ</th><th>খাত / বিবরণ</th><th>ধরন</th><th>টাকা</th></tr></thead>
+              <tbody id="recentRows"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- MEMBERS TAB -->
     <section id="tab-members" class="hidden">
-      <div class="card">
+      <div class="card admin-only hidden">
         <h2>নতুন সদস্য যুক্ত করুন</h2>
         <div class="section-tag">সদস্যের তথ্য</div>
         <div class="row">
@@ -228,8 +222,8 @@
       <div class="card">
         <div class="row" style="align-items:end; margin-bottom:8px;">
           <div><h2 style="margin:0;">সদস্য তালিকা</h2></div>
-          <div><label>খুঁজুন</label><input id="memberSearch" oninput="render()" placeholder="নাম / সিরিয়াল / NID..." /></div>
-          <div>
+          <div><label>খুঁজুন</label><input id="memberSearch" oninput="render()" placeholder="নাম বা সিরিয়াল..." /></div>
+          <div class="admin-only hidden">
             <label>ফিল্টার</label>
             <select id="memberFilter" onchange="render()">
               <option value="active">সক্রিয় সদস্য</option>
@@ -238,30 +232,21 @@
             </select>
           </div>
         </div>
-        <div class="gap-bar" id="gapInfo">বাদ পড়া/ফাঁকা সিরিয়াল: নেই</div>
+        <div class="gap-bar admin-only hidden" id="gapInfo">বাদ পড়া/ফাঁকা সিরিয়াল: নেই</div>
+
         <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>সিরিয়াল</th>
-                <th>সদস্যের নাম ও মোবাইল</th>
-                <th>NID ও জন্মতারিখ</th>
-                <th>নমিনির তথ্য</th>
-                <th>সম্পর্ক</th>
-                <th>নির্বাচিত মাস</th>
-                <th>অ্যাকশন</th>
-              </tr>
-            </thead>
+          <table id="memberTable">
+            <thead id="memberHead"></thead>
             <tbody id="memberRows"></tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- LEDGER TAB -->
-    <section id="tab-ledger" class="hidden">
+    <!-- LEDGER TAB (শুধু এডিটর) -->
+    <section id="tab-ledger" class="hidden admin-only">
       <div class="card">
-        <h2>জমা / খরচ এন্ট্রি</h2>
+        <h2>জমা / খরচ খাত এন্ট্রি</h2>
         <div class="row">
           <select id="txType">
             <option value="deposit">জমা (মাসিক/অন্যান্য)</option>
@@ -272,31 +257,31 @@
           <input type="month" id="txMonth" />
         </div>
         <div class="row">
-          <input id="txNote" placeholder="বিবরণ / নোট" />
+          <input id="txCategory" placeholder="খরচ/জমার খাত (যেমন: অনুষ্ঠান, দোয়া, রক্ষণাবেক্ষণ)" />
+          <input id="txNote" placeholder="বিস্তারিত বিবরণ / নোট" />
           <button class="btn btn-primary" onclick="addTransaction()">এন্ট্রি যুক্ত করুন</button>
         </div>
       </div>
 
       <div class="card">
-        <h2>সকল লেনদেন</h2>
+        <h2>সকল লেনদেন ও খরচের খাত</h2>
         <div class="table-wrap">
-          <table>
-            <thead><tr><th>তারিখ / মাস</th><th>ধরন</th><th>বিবরণ</th><th>টাকা</th><th>অ্যাকশন</th></tr></thead>
+          <table class="admin-table">
+            <thead><tr><th>তারিখ / মাস</th><th>ধরন</th><th>খাত ও বিবরণ</th><th>টাকা</th><th>অ্যাকশন</th></tr></thead>
             <tbody id="ledgerRows"></tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- SETTINGS TAB -->
-    <section id="tab-settings" class="hidden">
+    <!-- SETTINGS TAB (শুধু এডিটর) -->
+    <section id="tab-settings" class="hidden admin-only">
       <div class="card">
         <h2>মাসিক নির্ধারিত চাঁদা (বকেয়া হিসাবের জন্য)</h2>
         <div class="row">
           <input type="number" id="monthlyFeeInput" min="0" placeholder="যেমন: 500" />
           <button class="btn btn-primary" onclick="saveMonthlyFee()">চাঁদা সংরক্ষণ</button>
         </div>
-        <p class="muted">নির্বাচিত মাসে যেসব সক্রিয় সদস্য জমা দেননি, তাদের হিসাব করে "মাসে বকেয়া" দেখানো হবে।</p>
       </div>
 
       <div class="card">
@@ -305,11 +290,10 @@
           <button class="btn btn-outline" onclick="exportBackup()">JSON ব্যাকআপ ডাউনলোড</button>
           <input type="file" id="importFile" accept=".json" onchange="importBackup(event)" />
         </div>
-        <p class="muted"><code>bpbs-backup-2027-01-01.json</code> রিস্টোর করলে সিরিয়াল, NID, জন্মতারিখ ও নমিনির তথ্য অটো ম্যাপ হবে।</p>
       </div>
 
       <div class="card">
-        <h2>অ্যাডমিন পিন পরিবর্তন</h2>
+        <h2>এডিটর পিন পরিবর্তন</h2>
         <div class="row">
           <input type="password" id="newPinInput" placeholder="নতুন পিন (কমপক্ষে ৪ অংক)" />
           <button class="btn btn-primary" onclick="changePin()">পিন সংরক্ষণ</button>
@@ -348,11 +332,11 @@
     </div>
   </div>
 
-  <nav class="bottom">
+  <nav class="bottom" id="bottomNav">
     <button class="active" data-tab="home" onclick="switchTab('home')">হোম</button>
     <button data-tab="members" onclick="switchTab('members')">সদস্য</button>
-    <button data-tab="ledger" onclick="switchTab('ledger')">হিসাব</button>
-    <button data-tab="settings" onclick="switchTab('settings')">সেটিংস</button>
+    <button class="admin-only hidden" data-tab="ledger" onclick="switchTab('ledger')">হিসাব</button>
+    <button class="admin-only hidden" data-tab="settings" onclick="switchTab('settings')">সেটিংস</button>
   </nav>
 
   <script type="module">
@@ -404,352 +388,3 @@
 
     function formatCode(num) {
       return "BPBS-" + String(Math.max(1, parseInt(num, 10) || 1)).padStart(2, "0");
-    }
-
-    function normalizeMembers(rawMembers) {
-      const list = Array.isArray(rawMembers) ? rawMembers : [];
-      const used = new Set();
-      return list.map((m, idx) => {
-        let serialNum = parseSerialNum(m.serialNum ?? m.serial ?? m.code ?? m.memberNo ?? m.serialNo);
-        if (!serialNum) {
-          let candidate = idx + 1;
-          while (used.has(candidate)) candidate++;
-          serialNum = candidate;
-        }
-        used.add(serialNum);
-        const nom = typeof m.nominee === "object" && m.nominee !== null ? m.nominee : {};
-        return {
-          id: m.id || ("m_" + (Date.now() + idx)),
-          serialNum,
-          code: formatCode(serialNum),
-          name: m.name || m.memberName || "নামহীন",
-          phone: m.phone || m.mobile || "",
-          nid: m.nid || m.memberNid || m.nidNo || "",
-          dob: m.dob || m.birthDate || m.dateOfBirth || "",
-          nomineeName: m.nomineeName || nom.name || (typeof m.nominee === "string" ? m.nominee : ""),
-          nomineeNid: m.nomineeNid || m.nominee_nid || nom.nid || "",
-          nomineeDob: m.nomineeDob || m.nominee_dob || nom.dob || "",
-          nomineeRelation: m.nomineeRelation || m.relation || m.relationship || nom.relation || "",
-          deleted: Boolean(m.deleted || m.status === "deleted" || m.isDeleted)
-        };
-      }).sort((a, b) => a.serialNum - b.serialNum);
-    }
-
-    function requireAdmin() {
-      if (!isAdmin) {
-        alert("এই কাজের জন্য আগে অ্যাডমিন লগইন করুন।");
-        document.getElementById("authCard").classList.remove("hidden");
-        return false;
-      }
-      return true;
-    }
-
-    window.toggleAuthModal = () => {
-      if (isAdmin) {
-        isAdmin = false;
-        document.getElementById("authBtn").textContent = "অ্যাডমিন লগইন";
-        return;
-      }
-      document.getElementById("authCard").classList.toggle("hidden");
-    };
-
-    window.loginAdmin = () => {
-      const pin = document.getElementById("pinInput").value.trim();
-      if (pin === (state.adminPin || "1234")) {
-        isAdmin = true;
-        document.getElementById("authCard").classList.add("hidden");
-        document.getElementById("authBtn").textContent = "লগআউট";
-        document.getElementById("pinInput").value = "";
-      } else {
-        alert("ভুল পিন!");
-      }
-    };
-
-    window.changePin = async () => {
-      if (!requireAdmin()) return;
-      const pin = document.getElementById("newPinInput").value.trim();
-      if (pin.length < 4) return alert("কমপক্ষে ৪ অংকের পিন দিন।");
-      state.adminPin = pin;
-      await saveState();
-      document.getElementById("newPinInput").value = "";
-      alert("পিন সংরক্ষণ হয়েছে।");
-    };
-
-    window.saveMonthlyFee = async () => {
-      if (!requireAdmin()) return;
-      state.monthlyFee = Math.max(0, Number(document.getElementById("monthlyFeeInput").value || 0));
-      await saveState();
-      alert("মাসিক চাঁদা সংরক্ষণ হয়েছে।");
-    };
-
-    window.switchTab = (name) => {
-      ["home", "members", "ledger", "settings"].forEach((t) => {
-        document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
-      });
-      document.querySelectorAll("nav.bottom button").forEach((b) => {
-        b.classList.toggle("active", b.dataset.tab === name);
-      });
-    };
-
-    async function saveState() {
-      state.members = normalizeMembers(state.members);
-      await set(dataRef, state);
-      await set(liveRef, { updatedAt: Date.now() });
-    }
-
-    window.addMember = async () => {
-      if (!requireAdmin()) return;
-      const name = document.getElementById("mName").value.trim();
-      if (!name) return alert("সদস্যের নাম দিন।");
-      const manualSerial = parseSerialNum(document.getElementById("mSerial").value);
-      const maxSerial = state.members.reduce((max, m) => Math.max(max, m.serialNum || 0), 0);
-      const serialNum = manualSerial || (maxSerial + 1);
-
-      state.members.push({
-        id: "m_" + Date.now(),
-        serialNum,
-        code: formatCode(serialNum),
-        name,
-        phone: document.getElementById("mPhone").value.trim(),
-        nid: document.getElementById("mNid").value.trim(),
-        dob: document.getElementById("mDob").value,
-        nomineeName: document.getElementById("mNomineeName").value.trim(),
-        nomineeNid: document.getElementById("mNomineeNid").value.trim(),
-        nomineeDob: document.getElementById("mNomineeDob").value,
-        nomineeRelation: document.getElementById("mNomineeRelation").value.trim(),
-        deleted: false
-      });
-      await saveState();
-      ["mSerial", "mName", "mPhone", "mNid", "mDob", "mNomineeName", "mNomineeNid", "mNomineeDob", "mNomineeRelation"]
-        .forEach((id) => (document.getElementById(id).value = ""));
-    };
-
-    window.openEditModal = (id) => {
-      if (!requireAdmin()) return;
-      const m = state.members.find((x) => x.id === id);
-      if (!m) return;
-      document.getElementById("editId").value = m.id;
-      document.getElementById("editSerial").value = m.serialNum;
-      document.getElementById("editName").value = m.name || "";
-      document.getElementById("editPhone").value = m.phone || "";
-      document.getElementById("editNid").value = m.nid || "";
-      document.getElementById("editDob").value = m.dob || "";
-      document.getElementById("editNomineeName").value = m.nomineeName || "";
-      document.getElementById("editNomineeNid").value = m.nomineeNid || "";
-      document.getElementById("editNomineeDob").value = m.nomineeDob || "";
-      document.getElementById("editNomineeRelation").value = m.nomineeRelation || "";
-      document.getElementById("editModal").classList.remove("hidden");
-    };
-
-    window.closeEditModal = () => document.getElementById("editModal").classList.add("hidden");
-
-    window.saveMemberEdit = async () => {
-      if (!requireAdmin()) return;
-      const id = document.getElementById("editId").value;
-      const m = state.members.find((x) => x.id === id);
-      if (!m) return;
-      const newNum = parseSerialNum(document.getElementById("editSerial").value);
-      if (!newNum) return alert("সঠিক সিরিয়াল নম্বর দিন।");
-
-      const conflict = state.members.find((x) => x.id !== id && !x.deleted && x.serialNum === newNum);
-      if (conflict && confirm(`${formatCode(newNum)} নম্বরে "${conflict.name}" আছেন। সিরিয়াল অদলবদল করবেন?`)) {
-        conflict.serialNum = m.serialNum;
-        conflict.code = formatCode(conflict.serialNum);
-      }
-
-      m.serialNum = newNum;
-      m.code = formatCode(newNum);
-      m.name = document.getElementById("editName").value.trim() || m.name;
-      m.phone = document.getElementById("editPhone").value.trim();
-      m.nid = document.getElementById("editNid").value.trim();
-      m.dob = document.getElementById("editDob").value;
-      m.nomineeName = document.getElementById("editNomineeName").value.trim();
-      m.nomineeNid = document.getElementById("editNomineeNid").value.trim();
-      m.nomineeDob = document.getElementById("editNomineeDob").value;
-      m.nomineeRelation = document.getElementById("editNomineeRelation").value.trim();
-
-      await saveState();
-      closeEditModal();
-    };
-
-    window.toggleDeleteMember = async (id) => {
-      if (!requireAdmin()) return;
-      const member = state.members.find((m) => m.id === id);
-      if (!member) return;
-      if (!member.deleted && !confirm(`${member.code} - ${member.name} কে বাদ/ডিলিট হিসেবে চিহ্নিত করবেন?`)) return;
-      member.deleted = !member.deleted;
-      await saveState();
-    };
-
-    window.addTransaction = async () => {
-      if (!requireAdmin()) return;
-      const type = document.getElementById("txType").value;
-      const memberId = document.getElementById("txMember").value;
-      const amount = Number(document.getElementById("txAmount").value);
-      const month = document.getElementById("txMonth").value || currentMonth;
-      const note = document.getElementById("txNote").value.trim() || (type === "deposit" ? "জমা" : "খরচ");
-      if (!amount || amount <= 0) return alert("সঠিক টাকার পরিমাণ দিন।");
-
-      state.transactions.unshift({
-        id: "t_" + Date.now(),
-        type, memberId, amount, month, note,
-        date: new Date().toISOString().slice(0, 10)
-      });
-      await saveState();
-      document.getElementById("txAmount").value = "";
-      document.getElementById("txNote").value = "";
-    };
-
-    window.deleteTransaction = async (id) => {
-      if (!requireAdmin()) return;
-      if (!confirm("এই লেনদেনটি মুছে ফেলবেন?")) return;
-      state.transactions = state.transactions.filter((t) => t.id !== id);
-      await saveState();
-    };
-
-    window.exportBackup = () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `bpbs-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-    };
-
-    window.importBackup = async (e) => {
-      if (!requireAdmin()) return;
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const parsed = JSON.parse(await file.text());
-      state = {
-        members: normalizeMembers(parsed.members || []),
-        transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
-        adminPin: parsed.adminPin || state.adminPin || "1234",
-        monthlyFee: Number(parsed.monthlyFee || state.monthlyFee || 0)
-      };
-      await saveState();
-      alert("ব্যাকআপ রিস্টোর হয়েছে।");
-    };
-
-    function getMissingSerials(members) {
-      const activeNums = new Set(members.filter((m) => !m.deleted).map((m) => m.serialNum));
-      const maxNum = members.reduce((max, m) => Math.max(max, m.serialNum || 0), 0);
-      const gaps = [];
-      for (let i = 1; i <= maxNum; i++) if (!activeNums.has(i)) gaps.push(formatCode(i));
-      return gaps;
-    }
-
-    function render() {
-      const selectedMonth = document.getElementById("publicMonth")?.value || currentMonth;
-      const selectedYear = document.getElementById("publicYear")?.value || currentYear;
-      document.querySelectorAll(".yrLabel").forEach((el) => (el.textContent = selectedYear));
-
-      const members = normalizeMembers(state.members || []);
-      const activeMembers = members.filter((m) => !m.deleted);
-      const txs = state.transactions || [];
-
-      const deposits = txs.filter((t) => t.type === "deposit");
-      const expenses = txs.filter((t) => t.type === "expense");
-
-      const totalDep = deposits.reduce((s, t) => s + Number(t.amount || 0), 0);
-      const totalExp = expenses.reduce((s, t) => s + Number(t.amount || 0), 0);
-
-      const yearDep = deposits.filter((t) => String(t.month || t.date || "").startsWith(selectedYear))
-        .reduce((s, t) => s + Number(t.amount || 0), 0);
-      const yearExp = expenses.filter((t) => String(t.month || t.date || "").startsWith(selectedYear))
-        .reduce((s, t) => s + Number(t.amount || 0), 0);
-
-      const monthDeps = deposits.filter((t) => t.month === selectedMonth);
-      const paidIds = new Set(monthDeps.map((t) => t.memberId).filter(Boolean));
-      const paidCount = activeMembers.filter((m) => paidIds.has(m.id)).length;
-      const unpaidCount = Math.max(0, activeMembers.length - paidCount);
-      const monthCollected = monthDeps.reduce((s, t) => s + Number(t.amount || 0), 0);
-      const monthDue = unpaidCount * Number(state.monthlyFee || 0);
-
-      document.getElementById("pubMemberCount").textContent = `${activeMembers.length} জন`;
-      document.getElementById("pubPaidCount").textContent = `${paidCount} জন`;
-      document.getElementById("pubUnpaidCount").textContent = `${unpaidCount} জন`;
-      document.getElementById("pubMonthCollected").textContent = fmt(monthCollected);
-      document.getElementById("pubMonthDue").textContent = fmt(monthDue);
-
-      document.getElementById("yearDeposit").textContent = fmt(yearDep);
-      document.getElementById("yearExpense").textContent = fmt(yearExp);
-      document.getElementById("totalDeposit").textContent = fmt(totalDep);
-      document.getElementById("depositCount").textContent = `মোট এন্ট্রি: ${deposits.length} টি`;
-      document.getElementById("expenseCount").textContent = `মোট খরচ: ${expenses.length} টি`;
-      document.getElementById("netBalance").textContent = fmt(totalDep - totalExp);
-
-      document.getElementById("recentRows").innerHTML = txs.slice(0, 8).map((t) =>
-        `<tr><td>${t.date || t.month || ""}</td><td>${t.note || ""}</td><td>${t.type === "deposit" ? "জমা" : "খরচ"}</td><td>${fmt(t.amount)}</td></tr>`
-      ).join("") || `<tr><td colspan="4" class="muted">এখনো কোনো লেনদেন নেই</td></tr>`;
-
-      document.getElementById("txMember").innerHTML = `<option value="">সদস্য নির্বাচন (ঐচ্ছিক)</option>` +
-        activeMembers.map((m) => `<option value="${m.id}">${m.code} — ${m.name}</option>`).join("");
-
-      const gaps = getMissingSerials(members);
-      document.getElementById("gapInfo").textContent = gaps.length
-        ? `বাদ পড়া / ফাঁকা সিরিয়াল: ${gaps.join(", ")}`
-        : "বাদ পড়া / ফাঁকা সিরিয়াল: নেই";
-
-      const filter = document.getElementById("memberFilter")?.value || "active";
-      const q = (document.getElementById("memberSearch")?.value || "").trim().toLowerCase();
-      const filteredMembers = members.filter((m) => {
-        const okStatus = filter === "deleted" ? m.deleted : filter === "all" ? true : !m.deleted;
-        if (!okStatus) return false;
-        if (!q) return true;
-        return [m.code, m.name, m.phone, m.nid, m.nomineeName, m.nomineeNid, m.nomineeRelation]
-          .some((v) => String(v || "").toLowerCase().includes(q));
-      });
-
-      document.getElementById("memberRows").innerHTML = filteredMembers.map((m) => {
-        const ok = paidIds.has(m.id);
-        const statusPill = m.deleted
-          ? `<span class="pill pill-del">বাদ/ডিলিট</span>`
-          : `<span class="pill ${ok ? "pill-ok" : "pill-due"}">${ok ? "জমা হয়েছে" : "বাকি"}</span>`;
-        return `<tr>
-          <td><span class="code-badge">${m.code}</span></td>
-          <td><strong>${m.name}</strong><div class="sub-line">মোবাইল: ${m.phone || "-"}</div></td>
-          <td><div>NID: ${m.nid || "-"}</div><div class="sub-line">জন্ম: ${m.dob || "-"}</div></td>
-          <td><strong>${m.nomineeName || "-"}</strong><div class="sub-line">NID: ${m.nomineeNid || "-"}</div><div class="sub-line">জন্ম: ${m.nomineeDob || "-"}</div></td>
-          <td>${m.nomineeRelation || "-"}</td>
-          <td>${statusPill}</td>
-          <td>
-            <div class="ops">
-              <button class="btn btn-sm btn-edit" onclick="openEditModal('${m.id}')">এডিট</button>
-              <button class="btn btn-sm ${m.deleted ? "btn-primary" : "btn-danger"}" onclick="toggleDeleteMember('${m.id}')">${m.deleted ? "পুনরায় চালু" : "বাদ দিন"}</button>
-            </div>
-          </td>
-        </tr>`;
-      }).join("") || `<tr><td colspan="7" class="muted">কোনো সদস্য নেই</td></tr>`;
-
-      document.getElementById("ledgerRows").innerHTML = txs.map((t) =>
-        `<tr>
-          <td>${t.month || ""} <div class="sub-line">${t.date || ""}</div></td>
-          <td>${t.type === "deposit" ? "জমা" : "খরচ"}</td>
-          <td>${t.note || ""}</td>
-          <td>${fmt(t.amount)}</td>
-          <td><button class="btn btn-sm btn-danger" onclick="deleteTransaction('${t.id}')">মুছুন</button></td>
-        </tr>`
-      ).join("") || `<tr><td colspan="5" class="muted">কোনো হিসাব নেই</td></tr>`;
-    }
-
-    onValue(dataRef, (snap) => {
-      const val = snap.val();
-      if (val) {
-        state = {
-          members: normalizeMembers(val.members || []),
-          transactions: Array.isArray(val.transactions) ? val.transactions : [],
-          adminPin: val.adminPin || "1234",
-          monthlyFee: Number(val.monthlyFee || 0)
-        };
-        document.getElementById("monthlyFeeInput").value = state.monthlyFee || "";
-      }
-      document.getElementById("syncText").textContent = "লাইভ সিঙ্ক চালু";
-      render();
-    }, () => {
-      document.getElementById("syncText").textContent = "Firebase Rules যাচাই করুন";
-    });
-
-    render();
-  </script>
-</body>
-</html>
