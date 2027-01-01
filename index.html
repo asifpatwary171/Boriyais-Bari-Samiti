@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>বরিয়াইশ পাটওয়ারী বাড়ি সমিতি</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --bg: #f3f6f5;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --danger: #dc2626;
+      --warn: #d97706;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Noto Sans Bengali", sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; }
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff; padding: 16px; position: sticky; top: 0; z-index: 20;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    header h1 { margin: 0; font-size: 18px; }
+    .sync-badge { font-size: 12px; opacity: 0.92; display: flex; align-items: center; gap: 6px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; display: inline-block; }
+    .btn {
+      border: none; border-radius: 10px; padding: 9px 13px; font-weight: 600; cursor: pointer; font-size: 13px;
+    }
+    .btn-light { background: rgba(255,255,255,0.18); color: #fff; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+    .container { max-width: 900px; margin: 14px auto; padding: 0 12px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .stat {
+      border-radius: 16px; padding: 16px; color: #fff; box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+    }
+    .stat.green { background: #0f766e; }
+    .stat.red { background: #dc2626; }
+    .stat.orange { background: #ea580c; }
+    .stat small { opacity: 0.9; display: block; margin-bottom: 6px; }
+    .stat strong { font-size: 26px; display: block; }
+    .card {
+      background: var(--card); border-radius: 16px; padding: 16px; margin-top: 14px;
+      border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    .card h2 { margin: 0 0 12px; font-size: 16px; }
+    .actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .action-box {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; text-align: center; cursor: pointer; font-weight: 600; font-size: 13px;
+    }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 10px; }
+    input, select {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); font-size: 14px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-weight: 600; }
+    .pill { padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .pill-ok { background: #dcfce7; color: #166534; }
+    .pill-due { background: #fee2e2; color: #991b1b; }
+    .hidden { display: none; }
+    nav.bottom {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr); z-index: 25;
+    }
+    nav.bottom button {
+      background: none; border: none; padding: 10px 4px; font-size: 12px; color: var(--muted); cursor: pointer;
+    }
+    nav.bottom button.active { color: var(--primary); font-weight: 700; }
+    .muted { color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>বরিয়াইশ পাটওয়ারী বাড়ি সমিতি</h1>
+      <div class="sync-badge"><span class="dot" id="syncDot"></span><span id="syncText">লাইভ সিঙ্ক চালু হচ্ছে...</span></div>
+    </div>
+    <button class="btn btn-light" id="authBtn" onclick="toggleAuthModal()">অ্যাডমিন লগইন</button>
+  </header>
+
+  <div class="container">
+    <!-- Auth Box -->
+    <div class="card hidden" id="authCard">
+      <h2>অ্যাডমিন পিন যাচাই</h2>
+      <div class="row">
+        <input type="password" id="pinInput" placeholder="অ্যাডমিন পিন লিখুন (ডিফল্ট: 1234)" />
+        <button class="btn btn-primary" onclick="loginAdmin()">লগইন</button>
+      </div>
+      <p class="muted">নিরাপত্তার জন্য প্রথম লগইনের পর সেটিংস থেকে পিন বদলে নিন।</p>
+    </div>
+
+    <!-- HOME TAB -->
+    <section id="tab-home">
+      <div class="grid">
+        <div class="stat green">
+          <small>মোট জমা তহবিল</small>
+          <strong id="totalDeposit">৳০</strong>
+          <small id="depositCount">মোট এন্ট্রি: ০ টি</small>
+        </div>
+        <div class="stat red">
+          <small>মোট খরচ / প্রদান</small>
+          <strong id="totalExpense">৳০</strong>
+          <small id="expenseCount">মোট খরচ: ০ টি</small>
+        </div>
+        <div class="stat orange">
+          <small>বর্তমান নিট ব্যালেন্স</small>
+          <strong id="netBalance">৳০</strong>
+          <small>মোট জমা − মোট খরচ</small>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>চলতি মাসের হিসাব (<span id="monthLabel"></span>)</h2>
+        <div class="grid">
+          <div class="action-box"><div>জমা দিয়েছেন</div><strong id="paidCount">০ জন</strong></div>
+          <div class="action-box"><div>বাকি আছেন</div><strong id="dueCount">১৮ জন</strong></div>
+          <div class="action-box"><div>এ মাসে আদায়</div><strong id="monthCollected">৳০</strong></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>অ্যাডমিন দ্রুত কাজ</h2>
+        <div class="actions">
+          <div class="action-box" onclick="switchTab('members')">+ নতুন সদস্য</div>
+          <div class="action-box" onclick="switchTab('ledger')">জমা এন্ট্রি</div>
+          <div class="action-box" onclick="switchTab('ledger')">খরচ / প্রদান</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>সাম্প্রতিক লেনদেন</h2>
+        <table>
+          <thead><tr><th>তারিখ</th><th>বিবরণ</th><th>ধরন</th><th>টাকা</th></tr></thead>
+          <tbody id="recentRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- MEMBERS TAB -->
+    <section id="tab-members" class="hidden">
+      <div class="card">
+        <h2>নতুন সদস্য যুক্ত করুন</h2>
+        <div class="row">
+          <input id="mName" placeholder="সদস্যের নাম" />
+          <input id="mPhone" placeholder="মোবাইল নম্বর" />
+          <input id="mNid" placeholder="NID / জন্মতারিখ" />
+          <input id="mNominee" placeholder="নমিনি" />
+        </div>
+        <button class="btn btn-primary" onclick="addMember()">সদস্য সংরক্ষণ</button>
+      </div>
+
+      <div class="card">
+        <h2>সদস্য তালিকা</h2>
+        <table>
+          <thead><tr><th>নাম</th><th>মোবাইল</th><th>নমিনি</th><th>চলতি মাস</th></tr></thead>
+          <tbody id="memberRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- LEDGER TAB -->
+    <section id="tab-ledger" class="hidden">
+      <div class="card">
+        <h2>জমা / খরচ এন্ট্রি</h2>
+        <div class="row">
+          <select id="txType">
+            <option value="deposit">জমা (মাসিক/অন্যান্য)</option>
+            <option value="expense">খরচ / প্রদান</option>
+          </select>
+          <select id="txMember"><option value="">সদস্য নির্বাচন (ঐচ্ছিক)</option></select>
+          <input type="number" id="txAmount" placeholder="টাকার পরিমাণ" />
+          <input type="month" id="txMonth" />
+        </div>
+        <div class="row">
+          <input id="txNote" placeholder="বিবরণ / নোট" />
+          <button class="btn btn-primary" onclick="addTransaction()">এন্ট্রি যুক্ত করুন</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>সকল লেনদেন</h2>
+        <table>
+          <thead><tr><th>মাস</th><th>ধরন</th><th>বিবরণ</th><th>টাকা</th></tr></thead>
+          <tbody id="ledgerRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SETTINGS TAB -->
+    <section id="tab-settings" class="hidden">
+      <div class="card">
+        <h2>ব্যাকআপ ও রিস্টোর</h2>
+        <div class="row">
+          <button class="btn btn-outline" onclick="exportBackup()">JSON ব্যাকআপ ডাউনলোড</button>
+          <input type="file" id="importFile" accept=".json" onchange="importBackup(event)" />
+        </div>
+        <p class="muted">আপনার সংরক্ষিত `bpbs-backup-*.json` ফাইল এখান থেকে রিস্টোর করতে পারবেন।</p>
+      </div>
+    </section>
+  </div>
+
+  <nav class="bottom">
+    <button class="active" data-tab="home" onclick="switchTab('home')">হোম</button>
+    <button data-tab="members" onclick="switchTab('members')">সদস্য</button>
+    <button data-tab="ledger" onclick="switchTab('ledger')">হিসাব</button>
+    <button data-tab="settings" onclick="switchTab('settings')">সেটিংস</button>
+  </nav>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, set, push, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    // আপনার Firebase Project settings থেকে পাওয়া কনফিগ (databaseURL অবশ্যই যাচাই করুন)
+    const firebaseConfig = {
+      apiKey: "AIzaSyC_Kal4UipE94yX--L2R0Ap4",
+      authDomain: "boriyais-patwari-bari-samiti.firebaseapp.com",
+      databaseURL: "https://boriyais-patwari-bari-samiti-default-rtdb.firebaseio.com",
+      projectId: "boriyais-patwari-bari-samiti",
+      storageBucket: "boriyais-patwari-bari-samiti.appspot.com",
+      messagingSenderId: "529004745678",
+      appId: "1:529004745678:web:62bd8fe42cfa79e119f"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const dataRef = ref(db, "bpbs_data");
+    const liveRef = ref(db, "bpbs_live");
+
+    let isAdmin = false;
+    let state = { members: [], transactions: [], adminPin: "1234" };
+
+    const now = new Date();
+    const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    document.getElementById("monthLabel").textContent = currentMonth;
+    document.getElementById("txMonth").value = currentMonth;
+
+    const fmt = (n) => "৳" + Number(n || 0).toLocaleString("bn-BD");
+
+    function requireAdmin() {
+      if (!isAdmin) {
+        alert("এই কাজের জন্য আগে অ্যাডমিন লগইন করুন।");
+        document.getElementById("authCard").classList.remove("hidden");
+        return false;
+      }
+      return true;
+    }
+
+    window.toggleAuthModal = () => {
+      if (isAdmin) {
+        isAdmin = false;
+        document.getElementById("authBtn").textContent = "অ্যাডমিন লগইন";
+        return;
+      }
+      document.getElementById("authCard").classList.toggle("hidden");
+    };
+
+    window.loginAdmin = () => {
+      const pin = document.getElementById("pinInput").value.trim();
+      if (pin === (state.adminPin || "1234")) {
+        isAdmin = true;
+        document.getElementById("authCard").classList.add("hidden");
+        document.getElementById("authBtn").textContent = "লগআউট";
+        document.getElementById("pinInput").value = "";
+      } else {
+        alert("ভুল পিন!");
+      }
+    };
+
+    window.switchTab = (name) => {
+      ["home", "members", "ledger", "settings"].forEach((t) => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
+      });
+      document.querySelectorAll("nav.bottom button").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === name);
+      });
+    };
+
+    async function saveState() {
+      await set(dataRef, state);
+      await set(liveRef, { updatedAt: Date.now() });
+    }
+
+    window.addMember = async () => {
+      if (!requireAdmin()) return;
+      const name = document.getElementById("mName").value.trim();
+      if (!name) return alert("সদস্যের নাম দিন।");
+      state.members.push({
+        id: "m_" + Date.now(),
+        name,
+        phone: document.getElementById("mPhone").value.trim(),
+        nid: document.getElementById("mNid").value.trim(),
+        nominee: document.getElementById("mNominee").value.trim()
+      });
+      await saveState();
+      ["mName", "mPhone", "mNid", "mNominee"].forEach((id) => (document.getElementById(id).value = ""));
+    };
+
+    window.addTransaction = async () => {
+      if (!requireAdmin()) return;
+      const type = document.getElementById("txType").value;
+      const memberId = document.getElementById("txMember").value;
+      const amount = Number(document.getElementById("txAmount").value);
+      const month = document.getElementById("txMonth").value || currentMonth;
+      const note = document.getElementById("txNote").value.trim() || (type === "deposit" ? "জমা" : "খরচ");
+      if (!amount || amount <= 0) return alert("সঠিক টাকার পরিমাণ দিন।");
+      state.transactions.unshift({
+        id: "t_" + Date.now(),
+        type,
+        memberId,
+        amount,
+        month,
+        note,
+        date: new Date().toISOString().slice(0, 10)
+      });
+      await saveState();
+      document.getElementById("txAmount").value = "";
+      document.getElementById("txNote").value = "";
+    };
+
+    window.exportBackup = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `bpbs-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    };
+
+    window.importBackup = async (e) => {
+      if (!requireAdmin()) return;
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const parsed = JSON.parse(await file.text());
+      state = {
+        members: Array.isArray(parsed.members) ? parsed.members : [],
+        transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
+        adminPin: parsed.adminPin || state.adminPin || "1234"
+      };
+      await saveState();
+      alert("ব্যাকআপ রিস্টোর হয়েছে।");
+    };
+
+    function render() {
+      const members = state.members || [];
+      const txs = state.transactions || [];
+      const deposits = txs.filter((t) => t.type === "deposit");
+      const expenses = txs.filter((t) => t.type === "expense");
+      const totalDep = deposits.reduce((s, t) => s + Number(t.amount || 0), 0);
+      const totalExp = expenses.reduce((s, t) => s + Number(t.amount || 0), 0);
+
+      document.getElementById("totalDeposit").textContent = fmt(totalDep);
+      document.getElementById("depositCount").textContent = `মোট এন্ট্রি: ${deposits.length} টি`;
+      document.getElementById("totalExpense").textContent = fmt(totalExp);
+      document.getElementById("expenseCount").textContent = `মোট খরচ: ${expenses.length} টি`;
+      document.getElementById("netBalance").textContent = fmt(totalDep - totalExp);
+
+      const monthDeps = deposits.filter((t) => t.month === currentMonth);
+      const paidIds = new Set(monthDeps.map((t) => t.memberId).filter(Boolean));
+      const paidCount = paidIds.size;
+      const dueCount = Math.max(0, members.length - paidCount);
+      const monthCollected = monthDeps.reduce((s, t) => s + Number(t.amount || 0), 0);
+
+      document.getElementById("paidCount").textContent = `${paidCount} জন`;
+      document.getElementById("dueCount").textContent = `${dueCount} জন`;
+      document.getElementById("monthCollected").textContent = fmt(monthCollected);
+
+      document.getElementById("recentRows").innerHTML = txs.slice(0, 8).map((t) =>
+        `<tr><td>${t.date || ""}</td><td>${t.note || ""}</td><td>${t.type === "deposit" ? "জমা" : "খরচ"}</td><td>${fmt(t.amount)}</td></tr>`
+      ).join("") || `<tr><td colspan="4" class="muted">এখনো কোনো লেনদেন নেই</td></tr>`;
+
+      const sel = document.getElementById("txMember");
+      sel.innerHTML = `<option value="">সদস্য নির্বাচন (ঐচ্ছিক)</option>` + members.map((m) => `<option value="${m.id}">${m.name}</option>`).join("");
+
+      document.getElementById("memberRows").innerHTML = members.map((m) => {
+        const ok = paidIds.has(m.id);
+        return `<tr><td>${m.name}</td><td>${m.phone || "-"}</td><td>${m.nominee || "-"}</td><td><span class="pill ${ok ? "pill-ok" : "pill-due"}">${ok ? "জমা হয়েছে" : "বাকি"}</span></td></tr>`;
+      }).join("") || `<tr><td colspan="4" class="muted">কোনো সদস্য যুক্ত নেই</td></tr>`;
+
+      document.getElementById("ledgerRows").innerHTML = txs.map((t) =>
+        `<tr><td>${t.month || ""}</td><td>${t.type === "deposit" ? "জমা" : "খরচ"}</td><td>${t.note || ""}</td><td>${fmt(t.amount)}</td></tr>`
+      ).join("") || `<tr><td colspan="4" class="muted">কোনো হিসাব নেই</td></tr>`;
+    }
+
+    onValue(dataRef, (snap) => {
+      const val = snap.val();
+      if (val) {
+        state = {
+          members: Array.isArray(val.members) ? val.members : [],
+          transactions: Array.isArray(val.transactions) ? val.transactions : [],
+          adminPin: val.adminPin || "1234"
+        };
+      }
+      document.getElementById("syncText").textContent = "লাইভ সিঙ্ক চালু";
+      render();
+    }, () => {
+      document.getElementById("syncText").textContent = "Firebase সংযোগ যাচাই করুন";
+    });
+
+    render();
+  </script>
+</body>
+</html>
